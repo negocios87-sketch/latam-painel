@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // Board Academy — Painel LATAM · Atividades & Taxa de Conexão (V1)
-// >>> VERSAO: 2026-07-22-LATAM1 <<<  (roster lê coluna Subarea)
+// >>> VERSAO: 2026-07-22-LATAM2 <<<  (roster lê coluna Subarea)
 // Backend Node/Express — deploy Vercel (serverless)
 //
 // Env vars obrigatórias (configurar no Vercel):
@@ -744,8 +744,10 @@ app.get("/api/dashboard", async (req, res) => {
       if (!wonStr) continue;
       const [wAno, wMes, wDia] = wonStr.split("-").map(Number);
       if (wAno !== anoSel || wMes !== mesSel) continue; // só o mês selecionado
-      const bruto = parseNumeroBR(d.value) || 0;
-      const mult = parseNumeroBR(d[CF_MULTIPLICADOR]) || 0;
+      // API do Pipedrive devolve formato US ("6630288.65" = ponto DECIMAL).
+      // NUNCA usar parseNumeroBR aqui (ele arranca o ponto como milhar → valor x100).
+      const bruto = parseFloat(d.value) || 0;
+      const mult = parseFloat(d[CF_MULTIPLICADOR]) || 0;
       const q = wDia <= 15 ? "q1" : "q2";
       resAcc[nome][q + "_bruto"] += bruto;
       resAcc[nome][q + "_mult"] += mult;
@@ -1136,7 +1138,7 @@ app.get("/api/sla_debug", async (req, res) => {
 app.get("/api/health", (req, res) =>
   res.json({
     ok: true,
-    versao: "2026-07-22-LATAM1",
+    versao: "2026-07-22-LATAM2",
     pipedrive: !!PIPEDRIVE_TOKEN,
     github: !!(GITHUB_TOKEN && GITHUB_REPO),
   })
